@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório de Atestados Médicos — Itamed</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#d8dde6; font-family:'Segoe UI',system-ui,sans-serif; color:#1e293b; }
+
+/* ── PÁGINA ── */
+.page {
+  width:794px; margin:28px auto;
+  background:#fff; border-radius:3px;
+  overflow:hidden; box-shadow:0 3px 16px rgba(0,0,0,.10);
+  page-break-after:always;
+}
+
+/* ── HEADER PRINCIPAL ── */
+.header {
+  background:#0c2340;
+  padding:20px 32px 18px;
+  display:flex; align-items:flex-start; justify-content:space-between;
+}
+.h-eyebrow { font-size:8.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:#5f93bb; margin-bottom:4px; }
+.h-title   { font-size:16px; font-weight:700; color:#fff; letter-spacing:-.02em; line-height:1.2; }
+.h-sub     { font-size:9.5px; color:rgba(255,255,255,.45); margin-top:3px; }
+.h-right   { text-align:right; }
+.h-company { font-size:13px; font-weight:700; color:#fff; letter-spacing:.03em; }
+.h-meta    { font-size:8.5px; color:rgba(255,255,255,.4); margin-top:4px; line-height:1.6; }
+.h-rule    { height:3px; background:linear-gradient(90deg,#1a5f8f,#2f8abf,#6ab3d8); }
+
+/* ── FILTROS ── */
+.filters {
+  background:#f5f8fc; border-bottom:1px solid #dde5ef;
+  padding:7px 32px; display:flex; align-items:center; gap:6px;
+}
+.f-lbl { font-size:8px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:#7a92ab; margin-right:2px; }
+.chip  { padding:2px 9px; border-radius:3px; font-size:8.5px; font-weight:600; background:#e4eef8; color:#1e5a8a; border:1px solid #c5d9ef; }
+
+/* ── MINI-HEADER (pág 2+) ── */
+.mh { background:#f5f8fc; border-bottom:1px solid #dde5ef; padding:9px 32px; display:flex; align-items:center; justify-content:space-between; }
+.mh-left  { display:flex; align-items:center; gap:8px; font-size:10px; font-weight:600; color:#1e293b; }
+.mh-bar   { width:3px; height:13px; background:#1a5f8f; border-radius:2px; }
+.mh-right { font-size:8.5px; color:#94a3b8; }
+
+/* ── SEÇÃO ── */
+.section { padding:18px 32px; }
+.section + .section { border-top:1px solid #f0f4f8; }
+
+.sec-title {
+  display:flex; align-items:center; gap:7px;
+  font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#1a5f8f;
+  margin-bottom:14px;
+}
+.sec-bar { width:3px; height:13px; background:#1a5f8f; border-radius:2px; flex-shrink:0; }
+
+/* ── KPIs ── */
+.kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+.kpi {
+  border-radius:5px; padding:12px 13px;
+  background:#fff; border:1.5px solid #e0e8f0;
+  position:relative; overflow:hidden;
+}
+.kpi::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:3px; background:#1a5f8f; border-radius:5px 5px 0 0;
+}
+.kpi.red::before  { background:#c0392b; }
+.kpi.navy::before { background:#0c2340; }
+.kpi-lbl { font-size:8px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#64748b; margin-bottom:8px; }
+.kpi-val { font-size:26px; font-weight:800; color:#0c2340; line-height:1; letter-spacing:-.03em; }
+.kpi.red .kpi-val { color:#c0392b; }
+.kpi-trend { font-size:8.5px; margin-top:5px; }
+.t-up   { color:#c0392b; font-weight:700; }
+.t-dn   { color:#16a34a; font-weight:700; }
+.t-neu  { color:#94a3b8; }
+.kpi-sub { font-size:8.5px; color:#94a3b8; margin-top:4px; }
+
+/* ── DURAÇÃO / DONUT ── */
+.dur-row { display:flex; gap:24px; align-items:center; }
+.donut-wrap { flex-shrink:0; position:relative; width:128px; height:128px; }
+svg.donut { width:128px; height:128px; transform:rotate(-90deg); }
+.dc { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.dc-val { font-size:20px; font-weight:800; color:#0c2340; line-height:1; }
+.dc-lbl { font-size:7.5px; color:#94a3b8; margin-top:2px; }
+
+.dur-legend { flex:1; display:flex; flex-direction:column; gap:9px; }
+.dur-item { display:flex; align-items:center; gap:9px; }
+.dur-dot  { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+.dur-name { font-size:10px; color:#334155; flex:1; }
+.dur-bw   { width:82px; height:5px; background:#f0f4f8; border-radius:3px; overflow:hidden; }
+.dur-bf   { height:100%; border-radius:3px; }
+.dur-n    { font-size:12px; font-weight:800; color:#0c2340; width:28px; text-align:right; }
+.dur-pct  { font-size:8.5px; color:#94a3b8; width:28px; text-align:right; }
+
+/* ── GRÁFICO DE BARRAS MENSAL ── */
+.chart-wrap {
+  background:#f8fafc; border:1px solid #e4eaf0; border-radius:6px;
+  padding:14px 14px 10px;
+}
+.chart-top {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;
+}
+.chart-legend { display:flex; gap:14px; }
+.cl { display:flex; align-items:center; gap:5px; font-size:9px; color:#475569; font-weight:600; }
+.cl-line { width:14px; height:2.5px; border-radius:2px; }
+.chart-chips { display:flex; gap:6px; }
+.chip-warn { padding:2px 8px; border-radius:3px; font-size:8px; font-weight:700; background:#fff4ed; color:#b84f15; border:1px solid #fbd0b0; }
+.chip-ok   { padding:2px 8px; border-radius:3px; font-size:8px; font-weight:700; background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+
+/* Barras */
+.bar-area {
+  display:flex; align-items:flex-end; gap:5px;
+  height:84px; position:relative;
+  padding-left:26px; padding-bottom:18px;
+  border-bottom:1px solid #e0e8f0; border-left:1px solid #e0e8f0;
+}
+.y-guides {
+  position:absolute; left:26px; right:0; top:0; bottom:18px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  pointer-events:none;
+}
+.yg { border-top:1px dashed #eaeff5; width:100%; position:relative; }
+.yg span { position:absolute; left:-24px; top:-5px; font-size:6.5px; color:#b0bcc8; }
+.bar-col { flex:1; position:relative; height:100%; }
+.bar-inner { position:absolute; bottom:18px; width:100%; display:flex; flex-direction:column; align-items:center; }
+.bar-fill { width:70%; border-radius:2px 2px 0 0; }
+.blabel-peak { position:absolute; top:-13px; font-size:7px; font-weight:800; color:#b84f15; white-space:nowrap; }
+.blabel-min  { position:absolute; top:-13px; font-size:7px; font-weight:800; color:#166534; white-space:nowrap; }
+.bar-xlabel { position:absolute; bottom:4px; font-size:7px; color:#94a3b8; text-align:center; width:100%; }
+.bar-xlabel.pk { color:#b84f15; font-weight:800; }
+.bar-xlabel.mn { color:#166534; font-weight:800; }
+
+/* mini-stats abaixo do gráfico */
+.chart-stats {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+  margin-top:10px; background:#fff; border:1px solid #e4eaf0; border-radius:5px; overflow:hidden;
+}
+.cs-item {
+  padding:9px 12px; text-align:center; border-right:1px solid #e4eaf0;
+}
+.cs-item:last-child { border-right:none; }
+.cs-lbl { font-size:7.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:#94a3b8; margin-bottom:5px; }
+.cs-val { font-size:16px; font-weight:800; color:#0c2340; line-height:1; letter-spacing:-.02em; }
+.cs-sub { font-size:7.5px; color:#94a3b8; margin-top:3px; }
+
+/* ── TABELA SETORES ── */
+.tbl { width:100%; border-collapse:collapse; }
+.tbl thead tr { background:#f5f8fc; }
+.tbl th {
+  font-size:8px; font-weight:700; color:#64748b;
+  text-transform:uppercase; letter-spacing:.08em;
+  padding:8px 10px; text-align:left;
+  border-bottom:1.5px solid #dde5ef;
+}
+.tbl tbody tr { border-bottom:1px solid #f0f4f8; }
+.tbl td { padding:9px 10px; font-size:10.5px; vertical-align:middle; }
+
+.rk { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:4px; font-size:8.5px; font-weight:800; }
+.rk1 { background:#0c2340; color:#fff; }
+.rk2 { background:#1a5f8f; color:#fff; }
+.rk3 { background:#2f8abf; color:#fff; }
+.rk-o { background:#f0f4f8; color:#94a3b8; border:1px solid #dde5ef; }
+
+.bw { height:5px; background:#f0f4f8; border-radius:3px; overflow:hidden; margin-bottom:2px; }
+.bf { height:100%; border-radius:3px; background:#1a5f8f; }
+.bf.dim { background:#cbd5e1; }
+
+.taxa { display:inline-block; padding:2px 7px; border-radius:3px; font-size:8px; font-weight:700; }
+.t-low  { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+.t-mid  { background:#fff4ed; color:#b84f15; border:1px solid #fbd0b0; }
+.t-high { background:#fff0f0; color:#b91c1c; border:1px solid #fecaca; }
+
+/* ── CIDs ── */
+.cid-header {
+  display:flex; align-items:center; gap:10px;
+  padding:7px 0; border-bottom:1.5px solid #dde5ef; margin-bottom:4px;
+}
+.ch { font-size:8px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.08em; }
+.cid-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f0f4f8; }
+.cid-pos {
+  width:22px; height:22px; border-radius:4px;
+  background:#f0f6fc; border:1px solid #c8ddf0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:8.5px; font-weight:800; color:#1a5f8f; flex-shrink:0;
+}
+.cid-code  { width:58px; font-size:10px; font-weight:700; color:#0c2340; flex-shrink:0; }
+.cid-desc  { flex:1; font-size:10px; color:#334155; }
+.cid-bw    { width:88px; height:5px; background:#f0f4f8; border-radius:3px; overflow:hidden; }
+.cid-bf    { height:100%; border-radius:3px; background:#1a5f8f; }
+.cid-bf.dim{ background:#cbd5e1; }
+.cid-n     { width:34px; text-align:right; font-size:12px; font-weight:800; color:#1a5f8f; flex-shrink:0; }
+.cid-d     { width:34px; text-align:right; font-size:8.5px; color:#94a3b8; flex-shrink:0; }
+
+/* ── RODAPÉ ── */
+.footer {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 32px; background:#f5f8fc; border-top:1px solid #dde5ef;
+}
+.f-brand { font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#94a3b8; }
+.f-conf  { font-size:8.5px; color:#c8d5e0; }
+.f-page  { font-size:8.5px; color:#94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════
+     PÁGINA 1 — KPIs + Duração
+     ══════════════════════════ -->
+<div class="page">
+  <div class="header">
+    <div>
+      <div class="h-title">Relatório de Atestados Médicos</div>
+      <div class="h-sub">Janeiro 2025 — Dezembro 2025 · Todos os setores · 420 colaboradores</div>
+    </div>
+    <div class="h-right">
+      <div class="h-meta" style="margin-top:0">Gerado em 04/04/2026</div>
+    </div>
+  </div>
+  <div class="h-rule"></div>
+
+  <div class="filters">
+    <span class="f-lbl">Filtros</span>
+    <span class="chip">Todos os setores</span>
+    <span class="chip">Todos os atendentes</span>
+    <span class="chip">Jan–Dez 2025</span>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Indicadores do Período</div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-lbl">Total de Atestados</div>
+        <div class="kpi-val">247</div>
+        <div class="kpi-trend"><span class="t-up">↑ 12%</span> <span class="t-neu">vs 2024</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Dias de Afastamento</div>
+        <div class="kpi-val">891</div>
+        <div class="kpi-sub">acumulados no ano</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Média Dias / Atestado</div>
+        <div class="kpi-val">3,6</div>
+        <div class="kpi-trend"><span class="t-dn">↓ 0,4d</span> <span class="t-neu">vs 2024</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Func. com Atestado</div>
+        <div class="kpi-val">183</div>
+        <div class="kpi-sub">43,6% do quadro</div>
+      </div>
+      <div class="kpi red">
+        <div class="kpi-lbl">Taxa de Absenteísmo</div>
+        <div class="kpi-val">5,9%</div>
+        <div class="kpi-trend"><span class="t-up">↑ 0,6pp</span> <span class="t-neu">vs 2024</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duração -->
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Distribuição por Duração do Atestado</div>
+    <div class="dur-row">
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 128 128">
+          <!-- 1d: 38% = 90.7 de 239.4 -->
+          <circle cx="64" cy="64" r="38" fill="none" stroke="#0c2340" stroke-width="16"
+            stroke-dasharray="90.8 238.9" stroke-dashoffset="0"/>
+          <!-- 2-3d: 29% = 69.3 -->
+          <circle cx="64" cy="64" r="38" fill="none" stroke="#1a5f8f" stroke-width="16"
+            stroke-dasharray="69.3 238.9" stroke-dashoffset="-90.8"/>
+          <!-- 4-7d: 20% = 47.8 -->
+          <circle cx="64" cy="64" r="38" fill="none" stroke="#2f8abf" stroke-width="16"
+            stroke-dasharray="47.8 238.9" stroke-dashoffset="-160.1"/>
+          <!-- 8+d: 13% = 31.1 -->
+          <circle cx="64" cy="64" r="38" fill="none" stroke="#b8d4e8" stroke-width="16"
+            stroke-dasharray="31.1 238.9" stroke-dashoffset="-207.9"/>
+        </svg>
+        <div class="dc">
+          <div class="dc-val">247</div>
+          <div class="dc-lbl">atestados</div>
+        </div>
+      </div>
+
+      <div class="dur-legend">
+        <div class="dur-item">
+          <div class="dur-dot" style="background:#0c2340"></div>
+          <div class="dur-name">1 dia</div>
+          <div class="dur-bw"><div class="dur-bf" style="width:100%;background:#0c2340"></div></div>
+          <div class="dur-n">94</div><div class="dur-pct">38%</div>
+        </div>
+        <div class="dur-item">
+          <div class="dur-dot" style="background:#1a5f8f"></div>
+          <div class="dur-name">2–3 dias</div>
+          <div class="dur-bw"><div class="dur-bf" style="width:76%;background:#1a5f8f"></div></div>
+          <div class="dur-n">72</div><div class="dur-pct">29%</div>
+        </div>
+        <div class="dur-item">
+          <div class="dur-dot" style="background:#2f8abf"></div>
+          <div class="dur-name">4–7 dias</div>
+          <div class="dur-bw"><div class="dur-bf" style="width:52%;background:#2f8abf"></div></div>
+          <div class="dur-n">49</div><div class="dur-pct">20%</div>
+        </div>
+        <div class="dur-item">
+          <div class="dur-dot" style="background:#b8d4e8"></div>
+          <div class="dur-name">8+ dias</div>
+          <div class="dur-bw"><div class="dur-bf" style="width:34%;background:#b8d4e8"></div></div>
+          <div class="dur-n">32</div><div class="dur-pct">13%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="f-page">Página 1 de 5</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PÁGINA 2 — Evolução + Setores
+     ════════════════════════════════ -->
+<div class="page">
+  <div class="mh">
+    <div class="mh-left"><div class="mh-bar"></div>Relatório de Atestados Médicos — Itamed · 2025</div>
+    <div class="mh-right">Gerado em 04/04/2026 · Pág. 2 de 4</div>
+  </div>
+
+  <!-- Evolução mensal -->
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Evolução Mensal de Atestados — 2025</div>
+    <div class="chart-wrap">
+      <div class="chart-top">
+        <div class="chart-legend">
+          <div class="cl"><div class="cl-line" style="background:#1a5f8f"></div>Qtd. de Atestados</div>
+        </div>
+        <div class="chart-chips">
+          <span class="chip-warn">Pico: Junho (28)</span>
+          <span class="chip-ok">Mínimo: Agosto (16)</span>
+        </div>
+      </div>
+
+      <div class="bar-area">
+        <div class="y-guides">
+          <div class="yg"><span>28</span></div>
+          <div class="yg"><span>21</span></div>
+          <div class="yg"><span>14</span></div>
+          <div class="yg"><span>7</span></div>
+        </div>
+        <!-- Jan 21 → 60px / 80px base = 75% -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:60px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Jan</div>
+        </div>
+        <!-- Fev 25 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:71px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Fev</div>
+        </div>
+        <!-- Mar 24 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:68px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Mar</div>
+        </div>
+        <!-- Abr 22 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:63px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Abr</div>
+        </div>
+        <!-- Mai 24 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:68px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Mai</div>
+        </div>
+        <!-- Jun 28 — PICO -->
+        <div class="bar-col">
+          <div class="bar-inner">
+            <div class="blabel-peak">▲ 28</div>
+            <div class="bar-fill" style="height:80px;background:#c0392b"></div>
+          </div>
+          <div class="bar-xlabel pk">Jun</div>
+        </div>
+        <!-- Jul 26 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:74px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Jul</div>
+        </div>
+        <!-- Ago 16 — MÍNIMO -->
+        <div class="bar-col">
+          <div class="bar-inner">
+            <div class="blabel-min">▼ 16</div>
+            <div class="bar-fill" style="height:46px;background:#16a34a"></div>
+          </div>
+          <div class="bar-xlabel mn">Ago</div>
+        </div>
+        <!-- Set 22 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:63px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Set</div>
+        </div>
+        <!-- Out 23 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:66px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Out</div>
+        </div>
+        <!-- Nov 20 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:57px;background:#1a5f8f"></div></div>
+          <div class="bar-xlabel">Nov</div>
+        </div>
+        <!-- Dez 18 -->
+        <div class="bar-col">
+          <div class="bar-inner"><div class="bar-fill" style="height:51px;background:#2f8abf"></div></div>
+          <div class="bar-xlabel">Dez</div>
+        </div>
+      </div>
+
+      <!-- Mini stats -->
+      <div class="chart-stats">
+        <div class="cs-item">
+          <div class="cs-lbl">Total no Período</div>
+          <div class="cs-val">247</div>
+          <div class="cs-sub">atestados</div>
+        </div>
+        <div class="cs-item">
+          <div class="cs-lbl">Média Mensal</div>
+          <div class="cs-val">20,6</div>
+          <div class="cs-sub">atestados / mês</div>
+        </div>
+        <div class="cs-item">
+          <div class="cs-lbl">Mês de Pico</div>
+          <div class="cs-val" style="color:#c0392b">Jun</div>
+          <div class="cs-sub">28 atestados</div>
+        </div>
+        <div class="cs-item">
+          <div class="cs-lbl">Mês de Menor Incid.</div>
+          <div class="cs-val" style="color:#16a34a">Ago</div>
+          <div class="cs-sub">16 atestados</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ranking setores -->
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Atestados por Setor</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th>Setor</th>
+          <th style="width:140px">Distribuição</th>
+          <th style="width:56px;text-align:center">Colabs.</th>
+          <th style="width:90px">Absenteísmo</th>
+          <th style="text-align:right;width:48px">Dias</th>
+          <th style="text-align:right;width:58px">Atestados</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="rk rk1">1</span></td>
+          <td style="font-weight:700;color:#0c2340">Produção</td>
+          <td><div class="bw"><div class="bf" style="width:100%"></div></div><span style="font-size:8px;color:#94a3b8">47 de 247</span></td>
+          <td style="text-align:center;color:#475569">52</td>
+          <td><span class="taxa t-high">15,4%</span></td>
+          <td style="text-align:right;color:#475569">289</td>
+          <td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">47</td>
+        </tr>
+        <tr style="background:#fafbfd">
+          <td><span class="rk rk2">2</span></td>
+          <td style="font-weight:700;color:#0c2340">Logística</td>
+          <td><div class="bw"><div class="bf" style="width:74%"></div></div><span style="font-size:8px;color:#94a3b8">35 de 247</span></td>
+          <td style="text-align:center;color:#475569">38</td>
+          <td><span class="taxa t-mid">9,2%</span></td>
+          <td style="text-align:right;color:#475569">198</td>
+          <td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">35</td>
+        </tr>
+        <tr>
+          <td><span class="rk rk3">3</span></td>
+          <td style="font-weight:700;color:#0c2340">Administrativo</td>
+          <td><div class="bw"><div class="bf" style="width:55%"></div></div><span style="font-size:8px;color:#94a3b8">26 de 247</span></td>
+          <td style="text-align:center;color:#475569">41</td>
+          <td><span class="taxa t-mid">6,3%</span></td>
+          <td style="text-align:right;color:#475569">143</td>
+          <td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">26</td>
+        </tr>
+        <tr style="background:#fafbfd">
+          <td><span class="rk rk-o">4</span></td>
+          <td style="color:#64748b">Qualidade</td>
+          <td><div class="bw"><div class="bf dim" style="width:38%"></div></div><span style="font-size:8px;color:#94a3b8">18 de 247</span></td>
+          <td style="text-align:center;color:#94a3b8">24</td>
+          <td><span class="taxa t-low">4,2%</span></td>
+          <td style="text-align:right;color:#94a3b8">89</td>
+          <td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">18</td>
+        </tr>
+        <tr>
+          <td><span class="rk rk-o">5</span></td>
+          <td style="color:#64748b">Manutenção</td>
+          <td><div class="bw"><div class="bf dim" style="width:26%"></div></div><span style="font-size:8px;color:#94a3b8">12 de 247</span></td>
+          <td style="text-align:center;color:#94a3b8">19</td>
+          <td><span class="taxa t-low">3,1%</span></td>
+          <td style="text-align:right;color:#94a3b8">62</td>
+          <td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">12</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div class="f-page">Página 2 de 5</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PÁGINA 3 — Top CIDs
+     ══════════════════════════════ -->
+<div class="page">
+  <div class="mh">
+    <div class="mh-left"><div class="mh-bar"></div>Relatório de Atestados Médicos — Itamed · 2025</div>
+    <div class="mh-right">Gerado em 04/04/2026 · Pág. 3 de 4</div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Top 10 Diagnósticos (CID-10) — por Número de Casos</div>
+
+    <div class="cid-header">
+      <div style="width:22px"></div>
+      <div class="ch" style="width:58px">Código</div>
+      <div class="ch" style="flex:1">Diagnóstico</div>
+      <div class="ch" style="width:88px">Proporção</div>
+      <div class="ch" style="width:34px;text-align:right">Casos</div>
+      <div class="ch" style="width:34px;text-align:right">Dias</div>
+    </div>
+
+    <div class="cid-row">
+      <div class="cid-pos">1</div>
+      <div class="cid-code">M54</div>
+      <div class="cid-desc">Dorsalgia / Dor lombar</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:100%"></div></div>
+      <div class="cid-n">38</div><div class="cid-d">196d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">2</div>
+      <div class="cid-code">J06</div>
+      <div class="cid-desc">Infecções agudas das vias aéreas superiores</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:84%"></div></div>
+      <div class="cid-n">32</div><div class="cid-d">96d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">3</div>
+      <div class="cid-code">M79</div>
+      <div class="cid-desc">Outros transtornos dos tecidos moles</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:55%"></div></div>
+      <div class="cid-n">21</div><div class="cid-d">88d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">4</div>
+      <div class="cid-code">F32</div>
+      <div class="cid-desc">Episódio depressivo</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:47%"></div></div>
+      <div class="cid-n">18</div><div class="cid-d">144d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">5</div>
+      <div class="cid-code">K29</div>
+      <div class="cid-desc">Gastrite e duodenite</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:45%"></div></div>
+      <div class="cid-n">17</div><div class="cid-d">51d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">6</div>
+      <div class="cid-code">F41</div>
+      <div class="cid-desc">Outros transtornos ansiosos</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:37%"></div></div>
+      <div class="cid-n">14</div><div class="cid-d">98d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">7</div>
+      <div class="cid-code">S62</div>
+      <div class="cid-desc">Fratura — ossos da mão / punho</div>
+      <div class="cid-bw"><div class="cid-bf" style="width:21%"></div></div>
+      <div class="cid-n">8</div><div class="cid-d">76d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">8</div>
+      <div class="cid-code">J18</div>
+      <div class="cid-desc">Pneumonia — agente não especificado</div>
+      <div class="cid-bw"><div class="cid-bf dim" style="width:18%"></div></div>
+      <div class="cid-n">7</div><div class="cid-d">42d</div>
+    </div>
+    <div class="cid-row">
+      <div class="cid-pos">9</div>
+      <div class="cid-code">M75</div>
+      <div class="cid-desc">Lesões do ombro / síndrome do manguito rotador</div>
+      <div class="cid-bw"><div class="cid-bf dim" style="width:16%"></div></div>
+      <div class="cid-n">6</div><div class="cid-d">54d</div>
+    </div>
+    <div class="cid-row" style="border-bottom:none">
+      <div class="cid-pos">10</div>
+      <div class="cid-code">R51</div>
+      <div class="cid-desc">Cefaleia</div>
+      <div class="cid-bw"><div class="cid-bf dim" style="width:16%"></div></div>
+      <div class="cid-n">6</div><div class="cid-d">12d</div>
+    </div>
+  </div>
+
+  <!-- Grupos CID -->
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Distribuição por Grupo de Diagnóstico</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+
+      <div style="border:1.5px solid #dde5ef;border-radius:5px;padding:12px 14px">
+        <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Musculoesquelético (M)</div>
+        <div style="font-size:24px;font-weight:800;color:#0c2340;line-height:1;letter-spacing:-.02em">65</div>
+        <div style="font-size:8.5px;color:#94a3b8;margin-top:4px">casos · 26%</div>
+        <div style="margin-top:8px;height:4px;background:#f0f4f8;border-radius:3px;overflow:hidden">
+          <div style="width:100%;height:100%;background:#0c2340;border-radius:3px"></div>
+        </div>
+      </div>
+
+      <div style="border:1.5px solid #dde5ef;border-radius:5px;padding:12px 14px">
+        <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Respiratório (J)</div>
+        <div style="font-size:24px;font-weight:800;color:#1a5f8f;line-height:1;letter-spacing:-.02em">39</div>
+        <div style="font-size:8.5px;color:#94a3b8;margin-top:4px">casos · 16%</div>
+        <div style="margin-top:8px;height:4px;background:#f0f4f8;border-radius:3px;overflow:hidden">
+          <div style="width:60%;height:100%;background:#1a5f8f;border-radius:3px"></div>
+        </div>
+      </div>
+
+      <div style="border:1.5px solid #dde5ef;border-radius:5px;padding:12px 14px">
+        <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Saúde Mental (F)</div>
+        <div style="font-size:24px;font-weight:800;color:#b84f15;line-height:1;letter-spacing:-.02em">32</div>
+        <div style="font-size:8.5px;color:#94a3b8;margin-top:4px">casos · 13%</div>
+        <div style="margin-top:8px;height:4px;background:#f0f4f8;border-radius:3px;overflow:hidden">
+          <div style="width:49%;height:100%;background:#b84f15;border-radius:3px"></div>
+        </div>
+      </div>
+
+      <div style="border:1.5px solid #dde5ef;border-radius:5px;padding:12px 14px">
+        <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px">Digestivo (K)</div>
+        <div style="font-size:24px;font-weight:800;color:#2f8abf;line-height:1;letter-spacing:-.02em">24</div>
+        <div style="font-size:8.5px;color:#94a3b8;margin-top:4px">casos · 10%</div>
+        <div style="margin-top:8px;height:4px;background:#f0f4f8;border-radius:3px;overflow:hidden">
+          <div style="width:37%;height:100%;background:#2f8abf;border-radius:3px"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="f-page">Página 3 de 5</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PÁGINA 4 — Funções + Lista
+     ════════════════════════════════ -->
+<div class="page">
+  <div class="mh">
+    <div class="mh-left"><div class="mh-bar"></div>Relatório de Atestados Médicos — Itamed · 2025</div>
+    <div class="mh-right">Gerado em 04/04/2026 · Pág. 4 de 4</div>
+  </div>
+
+  <!-- Ranking por função -->
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Funções / Cargos com Maior Incidência</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th>Função / Cargo</th>
+          <th style="width:160px">Distribuição</th>
+          <th style="text-align:right;width:48px">Dias</th>
+          <th style="text-align:right;width:58px">Atestados</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="rk rk1">1</span></td>
+          <td style="font-weight:700;color:#0c2340">Operador de Produção</td>
+          <td><div class="bw"><div class="bf" style="width:100%"></div></div><span style="font-size:8px;color:#94a3b8">42 de 247</span></td>
+          <td style="text-align:right;color:#475569">218</td>
+          <td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">42</td>
+        </tr>
+        <tr style="background:#fafbfd">
+          <td><span class="rk rk2">2</span></td>
+          <td style="font-weight:700;color:#0c2340">Auxiliar de Logística</td>
+          <td><div class="bw"><div class="bf" style="width:69%"></div></div><span style="font-size:8px;color:#94a3b8">29 de 247</span></td>
+          <td style="text-align:right;color:#475569">163</td>
+          <td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">29</td>
+        </tr>
+        <tr>
+          <td><span class="rk rk3">3</span></td>
+          <td style="font-weight:700;color:#0c2340">Assistente Administrativo</td>
+          <td><div class="bw"><div class="bf" style="width:52%"></div></div><span style="font-size:8px;color:#94a3b8">22 de 247</span></td>
+          <td style="text-align:right;color:#475569">118</td>
+          <td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">22</td>
+        </tr>
+        <tr style="background:#fafbfd">
+          <td><span class="rk rk-o">4</span></td>
+          <td style="color:#64748b">Técnico de Qualidade</td>
+          <td><div class="bw"><div class="bf dim" style="width:36%"></div></div><span style="font-size:8px;color:#94a3b8">15 de 247</span></td>
+          <td style="text-align:right;color:#94a3b8">72</td>
+          <td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">15</td>
+        </tr>
+        <tr>
+          <td><span class="rk rk-o">5</span></td>
+          <td style="color:#64748b">Técnico de Manutenção</td>
+          <td><div class="bw"><div class="bf dim" style="width:24%"></div></div><span style="font-size:8px;color:#94a3b8">10 de 247</span></td>
+          <td style="text-align:right;color:#94a3b8">53</td>
+          <td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">10</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div class="f-page">Página 4 de 5</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PÁGINA 5 — Atestados por Atendente
+     ════════════════════════════════ -->
+<div class="page">
+  <div class="mh">
+    <div class="mh-left"><div class="mh-bar"></div>Relatório de Atestados Médicos · 2025</div>
+    <div class="mh-right">Gerado em 04/04/2026 · Pág. 5 de 5</div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title"><div class="sec-bar"></div>Atestados por Atendente — Top 20</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:34px">#</th>
+          <th>Atendente</th>
+          <th style="width:160px">Distribuição</th>
+          <th style="text-align:right;width:48px">Dias</th>
+          <th style="text-align:right;width:70px">Atestados</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="rk rk1">1</span></td><td style="font-weight:700;color:#0c2340">Dr. Ricardo Alves</td><td><div class="bw"><div class="bf" style="width:100%"></div></div><span style="font-size:8px;color:#94a3b8">38 de 247</span></td><td style="text-align:right;color:#475569">196</td><td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">38</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk2">2</span></td><td style="font-weight:700;color:#0c2340">Dra. Carla Mendes</td><td><div class="bw"><div class="bf" style="width:84%"></div></div><span style="font-size:8px;color:#94a3b8">32 de 247</span></td><td style="text-align:right;color:#475569">158</td><td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">32</td></tr>
+        <tr><td><span class="rk rk3">3</span></td><td style="font-weight:700;color:#0c2340">Dr. Paulo Saraiva</td><td><div class="bw"><div class="bf" style="width:68%"></div></div><span style="font-size:8px;color:#94a3b8">26 de 247</span></td><td style="text-align:right;color:#475569">124</td><td style="text-align:right;font-weight:800;color:#0c2340;font-size:13px">26</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">4</span></td><td style="color:#64748b">Dra. Mariana Lopes</td><td><div class="bw"><div class="bf dim" style="width:58%"></div></div><span style="font-size:8px;color:#94a3b8">22 de 247</span></td><td style="text-align:right;color:#94a3b8">108</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">22</td></tr>
+        <tr><td><span class="rk rk-o">5</span></td><td style="color:#64748b">Dr. Felipe Costa</td><td><div class="bw"><div class="bf dim" style="width:50%"></div></div><span style="font-size:8px;color:#94a3b8">19 de 247</span></td><td style="text-align:right;color:#94a3b8">94</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">19</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">6</span></td><td style="color:#64748b">Dra. Beatriz Faria</td><td><div class="bw"><div class="bf dim" style="width:45%"></div></div><span style="font-size:8px;color:#94a3b8">17 de 247</span></td><td style="text-align:right;color:#94a3b8">81</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">17</td></tr>
+        <tr><td><span class="rk rk-o">7</span></td><td style="color:#64748b">Dr. Gustavo Nunes</td><td><div class="bw"><div class="bf dim" style="width:40%"></div></div><span style="font-size:8px;color:#94a3b8">15 de 247</span></td><td style="text-align:right;color:#94a3b8">72</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">15</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">8</span></td><td style="color:#64748b">Dra. Sofia Ramos</td><td><div class="bw"><div class="bf dim" style="width:37%"></div></div><span style="font-size:8px;color:#94a3b8">14 de 247</span></td><td style="text-align:right;color:#94a3b8">68</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">14</td></tr>
+        <tr><td><span class="rk rk-o">9</span></td><td style="color:#64748b">Dr. André Vieira</td><td><div class="bw"><div class="bf dim" style="width:34%"></div></div><span style="font-size:8px;color:#94a3b8">13 de 247</span></td><td style="text-align:right;color:#94a3b8">61</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">13</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">10</span></td><td style="color:#64748b">Dra. Renata Silva</td><td><div class="bw"><div class="bf dim" style="width:32%"></div></div><span style="font-size:8px;color:#94a3b8">12 de 247</span></td><td style="text-align:right;color:#94a3b8">58</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">12</td></tr>
+        <tr><td><span class="rk rk-o">11</span></td><td style="color:#64748b">Dr. Marcelo Teixeira</td><td><div class="bw"><div class="bf dim" style="width:29%"></div></div><span style="font-size:8px;color:#94a3b8">11 de 247</span></td><td style="text-align:right;color:#94a3b8">52</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">11</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">12</span></td><td style="color:#64748b">Dra. Camila Braga</td><td><div class="bw"><div class="bf dim" style="width:26%"></div></div><span style="font-size:8px;color:#94a3b8">10 de 247</span></td><td style="text-align:right;color:#94a3b8">46</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">10</td></tr>
+        <tr><td><span class="rk rk-o">13</span></td><td style="color:#64748b">Dr. Rodrigo Pinto</td><td><div class="bw"><div class="bf dim" style="width:24%"></div></div><span style="font-size:8px;color:#94a3b8">9 de 247</span></td><td style="text-align:right;color:#94a3b8">43</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">9</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">14</span></td><td style="color:#64748b">Dra. Larissa Duarte</td><td><div class="bw"><div class="bf dim" style="width:24%"></div></div><span style="font-size:8px;color:#94a3b8">9 de 247</span></td><td style="text-align:right;color:#94a3b8">41</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">9</td></tr>
+        <tr><td><span class="rk rk-o">15</span></td><td style="color:#64748b">Dr. Henrique Mota</td><td><div class="bw"><div class="bf dim" style="width:21%"></div></div><span style="font-size:8px;color:#94a3b8">8 de 247</span></td><td style="text-align:right;color:#94a3b8">37</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">8</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">16</span></td><td style="color:#64748b">Dra. Natalia Rocha</td><td><div class="bw"><div class="bf dim" style="width:21%"></div></div><span style="font-size:8px;color:#94a3b8">8 de 247</span></td><td style="text-align:right;color:#94a3b8">35</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">8</td></tr>
+        <tr><td><span class="rk rk-o">17</span></td><td style="color:#64748b">Dr. Lucas Ferreira</td><td><div class="bw"><div class="bf dim" style="width:18%"></div></div><span style="font-size:8px;color:#94a3b8">7 de 247</span></td><td style="text-align:right;color:#94a3b8">32</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">7</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">18</span></td><td style="color:#64748b">Dra. Isabela Cunha</td><td><div class="bw"><div class="bf dim" style="width:18%"></div></div><span style="font-size:8px;color:#94a3b8">7 de 247</span></td><td style="text-align:right;color:#94a3b8">30</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">7</td></tr>
+        <tr><td><span class="rk rk-o">19</span></td><td style="color:#64748b">Dr. Thiago Azevedo</td><td><div class="bw"><div class="bf dim" style="width:16%"></div></div><span style="font-size:8px;color:#94a3b8">6 de 247</span></td><td style="text-align:right;color:#94a3b8">28</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">6</td></tr>
+        <tr style="background:#fafbfd"><td><span class="rk rk-o">20</span></td><td style="color:#64748b">Dra. Priscila Santos</td><td><div class="bw"><div class="bf dim" style="width:16%"></div></div><span style="font-size:8px;color:#94a3b8">6 de 247</span></td><td style="text-align:right;color:#94a3b8">26</td><td style="text-align:right;font-weight:700;color:#94a3b8;font-size:13px">6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <div class="f-page">Página 5 de 5</div>
+  </div>
+</div>
+
+</body>
+</html>
